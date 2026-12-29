@@ -37,4 +37,4 @@ Supply `a_fixed` when member accuracy is measured independently. Use `form = "ki
 
 The software uses the MIT license. See [LICENSE](LICENSE).
 
-The authors report using Anthropic Claude to assist with code writing and verification. OpenAI Codex assisted the documentation and preparation of this release.
+The authors report using Anthropic Claude to assist with code writing and verification.
