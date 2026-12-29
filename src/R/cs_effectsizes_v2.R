@@ -35,7 +35,7 @@ logp_pair <- function(d, m) {
 }
 
 # ---- categorical curve: power-law (delta) or effective-correlation (rho) form -------------------------
-# a_fixed: member accuracy measured independently (anchored estimator); NULL = estimated jointly (protocol)
+# a_fixed: member accuracy measured independently (anchored estimator); NULL = estimated jointly
 fit_curve_cat2 <- function(curve, a_fixed = NULL, form = c("power", "kish"), penalty = TRUE) {
   form <- match.arg(form)
   curve <- curve[order(curve$N), ]
@@ -44,6 +44,7 @@ fit_curve_cat2 <- function(curve, a_fixed = NULL, form = c("power", "kish"), pen
   k <- if (!is.null(curve$k_frac) && all(is.finite(curve$k_frac))) curve$k_frac else curve$k
   x <- log(Ne / Ne0)
   dB_of <- function(a) vapply(N, function(Nj) dprime_bench(Nj, a, m), numeric(1))
+  if (max(Ne) <= 1) stop("at least one effective group size beyond Ne0 is required")
   rho_lo <- -1 / (max(Ne) - 1) + 1e-6
   ratio <- function(s) if (form == "power") exp(s * x) else {
     rho <- rho_lo + (1 - rho_lo) * plogis(s); (1 + (Ne0 - 1) * rho) / (1 + (Ne - 1) * rho) }
@@ -114,7 +115,7 @@ fit_curve_cont2 <- function(curve, form = c("power", "kish")) {
   N <- curve$N; N0 <- N[1]; J <- which(N > N0); x <- log(N[J] / N0); n <- curve$n
   em <- curve$err_metric[1]
   l <- switch(em, mse = log(curve$err), rmse = 2 * log(curve$err), mae = 2 * log(curve$err))
-  if (em == "mae") { vln <- 4 * (pi / 2 - 1) / n; l <- l + vln / 2 }
+  if (em == "mae") { vln <- 4 * (pi / 2 - 1) / n; l <- l + vln / 4 }
   else { vln <- trigamma(n / 2); l <- l - (digamma(n / 2) - log(n / 2)) }
   e <- (l[1] - l[J]) - x
   V <- diag(vln[J], length(J)) + matrix(vln[1], length(J), length(J)); Vi <- solve(V)
@@ -132,3 +133,4 @@ fit_curve_cont2 <- function(curve, form = c("power", "kish")) {
   list(est = est, v_null = v, v_hat = v, a = NA_real_, deviance = as.numeric(t(r) %*% Vi %*% r),
        df_resid = length(J) - 1, flags = "", N0 = N0, Nmax = max(N), k_sizes = nrow(curve))
 }
+

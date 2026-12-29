@@ -33,8 +33,6 @@ print(c(slope = fit$est, variance = fit$v_hat))
 
 Supply `a_fixed` when member accuracy is measured independently. Use `form = "kish"` for the effective-correlation fit. For continuous outcomes, call `fit_curve_cont2()` with columns `N`, `n`, `err`, and `err_metric` (`mse`, `rmse`, or `mae`). The curve fitters use base R. The optional meta-analysis and calibration helpers use `metafor` and `clubSandwich`.
 
-## License and AI disclosure
+## Licence
 
-The software uses the MIT license. See [LICENSE](LICENSE).
-
-The authors report using Anthropic Claude to assist with code writing and verification.
+The software is released under the MIT Licence. See [LICENSE](LICENSE).

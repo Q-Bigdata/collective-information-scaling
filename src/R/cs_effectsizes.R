@@ -164,7 +164,7 @@ fit_curve_cont <- function(curve) {
   em <- curve$err_metric[1]
   lnMSE <- switch(em, mse = log(curve$err), rmse = 2 * log(curve$err), mae = 2 * log(curve$err))
   vln <- switch(em, mse = 2 / curve$n, rmse = 2 / curve$n, mae = 4 * (pi / 2 - 1) / curve$n)
-  lnMSE <- lnMSE + vln / 2                        # second-order bias correction of the log
+  lnMSE <- lnMSE + if (em == "mae") vln / 4 else vln / 2  # second-order bias correction of the log
   rule <- if (!is.null(curve$rule)) curve$rule[1] else "mean"
   Bratio <- vapply(curve$N[J], function(N) bench_cont_ratio(N, N0, rule), numeric(1))
   e <- (lnMSE[1] - lnMSE[J]) - log(Bratio)

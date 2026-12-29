@@ -1,10 +1,21 @@
-"""Generate theoretical group-size curves and scaling-slope examples.
+"""theory_v2.py -- theory calculations for collective information scaling.
 
-The sweep covers independent and correlated voters, shared cues, and
-averaged estimates. It compares slopes and effective correlations over
-three size designs and includes examples of identifiability limits.
-The script fits synthetic model output and needs no external input data.
-
+Implementation notes:
+  * correlated-voter accuracies are integrated exactly over the distribution of members' conditional accuracy
+    (closed-form distribution function, 12,001-point grid on the logit scale; agrees with adaptive quadrature to
+    about 1e-6), replacing an 80-node Gauss-Hermite rule that produced spurious declines at large N;
+  * in the shared-cue model, a curve is classified as peaked only if its maximum over odd sizes exceeds its value
+    at N = 101 by more than 1e-6 (the earlier tie-breaking term flagged flat sequences as peaks);
+  * the scaling slope is computed on odd sizes (with random tie-breaking, A(2j) = A(2j - 1)), and the
+    half-saturation size uses the information at N = 101, as stated in the legend;
+  * notation: in the shared-cue model a member uses its private cue (reliability rL) with probability p and the
+    shared cue (reliability rH) with probability 1 - p.
+New outputs:
+  * design dependence of the slope: delta for the same mechanism on narrow, medium and wide size designs, and the
+    effective correlation rho_eff (I/I_ind = (1 + (N0 - 1) rho) / (1 + (N - 1) rho)) on the same designs;
+  * identifiability examples: mechanisms with independent members (biased estimates, heterogeneous difficulty,
+    concentrated wrong answers, group-level lapses, size-dependent member accuracy, following a random leader)
+    and pairs of populations with equal mean accuracy and equal pairwise correlation but different slopes.
 Usage: python theory_v2.py OUT_DIR
 """
 import sys, os, itertools
@@ -177,7 +188,7 @@ for pv, wv, lab in [(np.array([0.45, 0.85]), np.array([0.5, 0.5]), "items 0.45/0
                     (np.array([0.25, 0.75]), np.array([0.2, 0.8]), "items 0.25/0.75 (shares 0.2/0.8)")]:
     abar = pv @ wv; A = np.array([wv @ np.array([maj(int(N), p) for p in pv]) for N in Ns])
     lim = float(wv @ (pv > 0.5))
-    add(f"Mean accuracy 0.65 and phi = 0.20: {lab}", "given the item", (wv @ pv ** 2 - abar ** 2) / (abar * (1 - abar)),
+    add(f"Mean accuracy 0.65 and phi = 0.176: {lab}", "given the item", (wv @ pv ** 2 - abar ** 2) / (abar * (1 - abar)),
         Ns, e_cat(Ns, A, abar), lim, "same mean and pairwise correlation")
 # (e) group-level lapse
 for eps in [0.01, 0.03]:
