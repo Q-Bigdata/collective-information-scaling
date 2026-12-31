@@ -33,6 +33,14 @@ print(c(slope = fit$est, variance = fit$v_hat))
 
 Supply `a_fixed` when member accuracy is measured independently. Use `form = "kish"` for the effective-correlation fit. For continuous outcomes, call `fit_curve_cont2()` with columns `N`, `n`, `err`, and `err_metric` (`mse`, `rmse`, or `mae`). The curve fitters use base R. The optional meta-analysis and calibration helpers use `metafor` and `clubSandwich`.
 
+## Synthesis of fitted curves
+
+The [verification module](verification/README.md) pools estimates from a 56-row study table. It uses Node.js 20 or later and reports the primary 55-curve estimate and sensitivity analyses. The R example above is independent of this calculation.
+
+## Data sources and availability
+
+The theory examples generate their own inputs. The synthesis requires the derived table supplied separately with the study materials. Its [input specification](verification/README.md#input) identifies the exact version and the underlying public sources. Third-party labels and images are not redistributed in this repository. Large derived tables and simulation outputs are distributed separately from this software.
+
 ## Licence
 
-The software is released under the MIT Licence. See [LICENSE](LICENSE).
+The software is released under the MIT Licence. See [LICENSE](LICENSE). The verification module has its own [MIT notice](verification/LICENSE).
